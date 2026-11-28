@@ -1,6 +1,6 @@
 [package]
 name = "lolcommits-app"
-version = "0.6.1"
+version = "0.6.2"
 description = "A selfie for every git commit"
 edition = "2021"
 publish = false
