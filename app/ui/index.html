@@ -166,7 +166,8 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
 .round.small{width:46px;height:46px;font-size:18px}
 .round.not{color:#ff4d5e}.round.hot{color:#21d36b}.round .i{width:28px;height:28px;stroke-width:2.5}.round.small .i{width:20px;height:20px}.round.hot .i{fill:currentColor}
 .repo-row{display:flex;align-items:center;gap:10px;padding:6px 0}
-.repo-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--cols,1),auto);gap:8px 16px;align-items:center}
+.repo-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.repo-grid.team{grid-template-columns:minmax(0,1fr) repeat(3,auto)}
 .repo-grid .th{color:var(--mut);font-size:12px;font-weight:600;text-align:center}
 .repo-grid .th:first-child{text-align:left}
 .repo-grid .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -596,6 +597,7 @@ function h(tag, attrs, ...kids) {
   for (const [k, v] of Object.entries(attrs || {})) {
     if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;   // CSSOM: a style attribute would be blocked by the CSP nonce
     else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
   }
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : String(k));
@@ -1032,7 +1034,7 @@ function renderRepos() {
     onchange: e => saved(e, () => api("set_repo_option", {repo: r.repo, option: opt, on: e.target.checked}))});
   const where = r => !r.photos ? "no photos" : !r.share ? "stays on this computer" : r.show == null ? "name not asked yet"
     : (r.show ? "→ " + r.folder : "→ other-repos") + (r.team ? " · set by the team" : "");
-  const grid = h("div", {class: "repo-grid", style: "--cols:" + (team ? 3 : 1)},
+  const grid = h("div", {class: "repo-grid" + (team ? " team" : "")},
     h("span", {class: "th"}, "Repo"), h("span", {class: "th"}, "Photos"), team && h("span", {class: "th"}, "Share"), team && h("span", {class: "th"}, "Name"),
     repos.flatMap(r => [
       h("span", {class: "nm", title: r.repo}, r.repo, team && h("small", null, where(r))),

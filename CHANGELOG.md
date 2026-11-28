@@ -7,6 +7,7 @@
 - **Settings › Repos:** a switch flips back if saving fails, and keyboard focus stays on it.
 - **Fewer Drive calls when removing pictures:** unshare and expiry no longer try up to three times to delete a file that isn't there.
 - **Menu bar icon no longer flickers** while a photo is taken.
+- **Settings › Repos in columns:** each switch sits under its heading (Photos, Share, Name) again.
 
 ## 0.6.1
 
