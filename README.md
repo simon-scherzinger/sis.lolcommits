@@ -10,11 +10,11 @@ Remake of the old [lolcommits](https://github.com/lolcommits/lolcommits) Ruby ge
 - **Hot or not:** new photos wait in a review stack. Swipe right to share one with your team, left to keep it to yourself. Undo is ⌘Z.
 - **Team gallery, privacy first:** a Google shared drive with one folder per repo. Client repos stay anonymous, and one click takes everything back ([details](#team-gallery)).
 - **Extras:** gallery with search, timelapse video, year-in-review contact sheet ("wrapped").
-- **Updates:** the app looks for new releases every few hours and installs one when you click "Update and restart" in the menu.
+- **Updates:** the app looks for new releases every hour and installs one when you click "Update and restart" in the menu.
 
 ## Install
 
-1. Download the `.dmg` from the [latest release](https://github.com/simon-scherzinger/sis.lolcommits/releases) and move lolcommits to Applications.
+1. Download the `.dmg` from the [latest release](https://github.com/simon-scherzinger/sis.lolcommits/releases) and move lolcommits to Applications. It needs a Mac with Apple Silicon.
 2. Open it. The assistant walks you through:
    - **Fair use:** what stays on your Mac and what is shared (GDPR versus team spirit, in short)
    - **Camera:** allow it once and take a test photo
@@ -96,7 +96,7 @@ Before rolling it out in a company, read [PRIVACY.md](PRIVACY.md). It has a chec
 
 ## Command line
 
-The app bundles the `lolcommits` script. Settings › App › "Install `lolcommits` command" puts it on your PATH.
+The app bundles the `lolcommits` script. Settings › App › "Install the lolcommits command" puts it on your PATH.
 It also works on its own, without the app, on macOS and Linux with `ffmpeg` (plus `imagemagick` on macOS for captions).
 
 ```bash
@@ -141,12 +141,12 @@ Everything is plain git config, shared by the app and the command line:
 | `lolcommits.share.googleClientId` / `…Secret` | – | your team's Google OAuth client for "Sign in with Google" |
 | `lolcommits.share.auto` | `false` | upload every photo without review (repos not asked yet stay hidden) |
 | `lolcommits.neverShare` | – | repo names whose photos are never shared or reviewed; multi-valued (`--add`), Settings › Repos › Share |
-| `lolcommits.update.auto` | `true` | look for app updates on GitHub every few hours |
+| `lolcommits.update.auto` | `true` | look for app updates on GitHub every hour |
 | `lolcommits.remind` | `true` | once a day, from 10:00, a notification when photos wait in Review (app, with a team gallery) |
 
 This computer's answers to "show the repo name?" live in `~/.lolcommits/repo-names.tsv` (`repo`, tab, `show` or `hide`). With a team gallery the team's choice in `.meta/repos/` wins; your answers count only for repos the team hasn't decided yet, and are published to the team once.
 
-Pictures land in `~/.lolcommits/<repo>/<timestamp>-<sha>.jpg`, along with an `index.tsv` (time, repo, branch, sha, subject, file).
+Pictures land in `~/.lolcommits/<repo>/<timestamp>-<sha>.jpg`, along with an `index.tsv` (time, repo, branch, sha, subject, file). `<repo>` is the name of the `origin` remote (e.g. `hec.dsb-layer`), so all clones and worktrees of a repo share one folder; without a remote it is the main worktree's folder name.
 Failures are logged to `~/.lolcommits/lolcommits.log`.
 
 ### Advanced share targets (command line only)
@@ -171,4 +171,5 @@ npm run build        # lolcommits.app + dmg in src-tauri/target/release/bundle
 - **Google client:** the secrets `LOLCOMMITS_GDRIVE_CLIENT_ID` and `LOLCOMMITS_GDRIVE_CLIENT_SECRET` (entrecode's "Desktop app" client, Internal) are built into the app. For a local build or test, set the same environment variables.
 - **Updates:** CI also builds signed update archives and `latest.json`, which the app reads from the latest release. They need the secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The public key is in `tauri.conf.json`. Drafts don't count as latest, so an update reaches users once the release is published.
 - **Test an update locally:** `LOLCOMMITS_UPDATE_URL=http://…/latest.json` points the app at another manifest and checks after 3 seconds (http only with `dangerousInsecureTransportProtocol` in a test build).
-- **Version:** keep `version` in `app/src-tauri/tauri.conf.json` in line with the tag.
+- **Version:** keep it in line with the tag in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml`, `app/package.json`, `app/package-lock.json` and `VERSION` in `lolcommits`.
+- **Branches:** features go to `main`. Each minor version gets a branch `release/X.Y`, cut from `main`; fixes land on `main` first and are cherry-picked into it for a patch release. Release branches are never merged back.
