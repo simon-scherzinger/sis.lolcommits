@@ -135,6 +135,37 @@ pub fn blur_rects(img: &RgbImage, rects: &[(u32, u32, u32, u32)]) -> RgbImage {
     out
 }
 
+/// Hide other people: blur each box (x, y, w, h as parts of the picture,
+/// 0..1) hard, then lay the window's drawing on top – a PNG with an emoji on
+/// every box, stretched to the picture if its size differs.
+pub fn cover(img: &RgbImage, boxes: &[[f32; 4]], overlay: &[u8]) -> Result<RgbImage, String> {
+    let (iw, ih) = (img.width() as f32, img.height() as f32);
+    let mut out = img.clone();
+    for b in boxes {
+        let [x, y, w, h] = b.map(|v| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 });
+        let (px, py) = ((x * iw) as u32, (y * ih) as u32);
+        let (pw, ph) = (((w * iw) as u32).min(img.width() - px.min(img.width())), ((h * ih) as u32).min(img.height() - py.min(img.height())));
+        if pw < 2 || ph < 2 {
+            continue;
+        }
+        let part = imageops::crop_imm(&out, px, py, pw, ph).to_image();
+        let sigma = (pw.max(ph) as f32 / 8.0).max(9.0);
+        imageops::replace(&mut out, &imageops::blur(&part, sigma), px as i64, py as i64);
+    }
+    if overlay.is_empty() {
+        return Ok(out);
+    }
+    let top = image::load_from_memory_with_format(overlay, image::ImageFormat::Png).map_err(|e| format!("emojis: {e}"))?.to_rgba8();
+    let top = if top.dimensions() == out.dimensions() { top } else { imageops::resize(&top, out.width(), out.height(), imageops::FilterType::Triangle) };
+    for (p, q) in out.pixels_mut().zip(top.pixels()) {
+        let a = q[3] as u32;
+        for c in 0..3 {
+            p[c] = ((q[c] as u32 * a + p[c] as u32 * (255 - a)) / 255) as u8;
+        }
+    }
+    Ok(out)
+}
+
 /// JPEG without EXIF or comments.
 pub fn save_jpeg(img: &RgbImage, path: &Path) -> Result<(), String> {
     if let Some(p) = path.parent() {
@@ -210,5 +241,26 @@ mod wrap_tests {
                 save_jpeg(&img, &Path::new(&dir).join(format!("sample-{i}.jpg"))).unwrap();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod cover_tests {
+    use super::*;
+
+    #[test]
+    fn emoji_layer_and_blur_only_inside_the_box() {
+        let img = RgbImage::from_fn(100, 50, |x, _| if x % 2 == 0 { Rgb([0, 0, 0]) } else { Rgb([255, 255, 255]) });
+        // half-size layer, stretched: opaque red at the box, transparent elsewhere
+        let layer = image::RgbaImage::from_fn(50, 25, |x, y| if (10..20).contains(&x) && (5..15).contains(&y) { image::Rgba([255, 0, 0, 255]) } else { image::Rgba([0, 0, 0, 0]) });
+        let mut png = Vec::new();
+        layer.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+        let out = cover(&img, &[[0.2, 0.2, 0.2, 0.4], [0.7, 0.2, 0.2, 0.4]], &png).unwrap();
+        assert_eq!(out.get_pixel(30, 20), &Rgb([255, 0, 0]), "emoji layer on top");
+        let p = out.get_pixel(80, 20); // second box: blurred, no emoji
+        assert!(p[0] > 40 && p[0] < 215, "blurred: {p:?}");
+        assert_eq!(out.get_pixel(5, 45), img.get_pixel(5, 45), "outside untouched");
+        assert!(cover(&img, &[], b"not a png").is_err());
+        assert_eq!(cover(&img, &[[f32::NAN, 2.0, -1.0, 9.0]], &[]).unwrap().dimensions(), (100, 50));
     }
 }

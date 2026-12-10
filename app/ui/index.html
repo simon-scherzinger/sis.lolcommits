@@ -119,6 +119,19 @@ dialog::backdrop{background:#000000d0}
 .modal img{width:100%;max-height:min(42vh,340px);object-fit:contain;border-radius:10px;display:block;margin-bottom:12px;min-height:120px;background:var(--card2)}
 .checks label{display:flex;gap:10px;align-items:center;padding:5px 0;font-weight:500}
 .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin:16px 0 -20px;padding:12px 0 20px;flex-wrap:wrap;position:sticky;bottom:-20px;background:var(--card)}
+.modal.wide{width:min(960px,94vw)}
+.mk{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;background:var(--card2)}
+.modal .mk img{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;margin:0;border-radius:0;object-fit:cover;pointer-events:none}
+.mk .box{position:absolute;border:2px dashed #fff;box-shadow:0 0 0 1px #0009;cursor:move;touch-action:none}
+.mk .box.on{border-style:solid;border-color:var(--acc)}
+.mk .box .rs{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #0009;cursor:nwse-resize;z-index:1}
+.mk .box .x{z-index:1}
+.mk .box.draft{border-style:solid;border-color:var(--acc);pointer-events:none}
+.mk .box .e{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1;font-family:"Apple Color Emoji",sans-serif}
+.mk .box .x{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:var(--bad);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.grow{flex:1}
+.mk-hint{color:var(--mut);font-size:12px;margin-top:8px}
+.emo{font-size:20px;line-height:1;font-family:"Apple Color Emoji",sans-serif}
 .doc:focus{outline:none}
 .doc{width:min(860px,94vw);max-height:86vh;overflow:auto;-webkit-user-select:text;user-select:text}
 .doc h1{font-size:22px;margin:0 0 10px}.doc h2{font-size:17px;margin:22px 0 8px}
@@ -284,7 +297,7 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
         <h2 class="impact">hot or not?</h2>
         <div class="rule"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg><div><b style="font-size:14px">Swipe right – hot.</b> The picture is shared exactly as shown on the card, without metadata, to <span id="rcTarget"></span> as “<span id="rcName"></span>”. The repo name stays blurred unless you choose to show that repo by name.</div></div>
         <div class="rule"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg><div><b style="font-size:14px">Swipe left – not.</b> It stays on this computer and won't be asked again.</div></div>
-        <div class="rule"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><div>Before you swipe right, check the background (anyone else in it?) and the commit message. You can undo the last swipe.</div></div>
+        <div class="rule"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><div>Before you swipe right, check the background (anyone else in it? <span class="emo">🙂</span> covers them with an emoji) and the commit message. You can undo the last swipe.</div></div>
         <div style="margin-top:16px"><button class="btn primary big" id="rcGo">Let's go</button></div>
       </div>
     </div>
@@ -297,6 +310,7 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
       <div class="rbtns">
         <button class="round small" id="rUndo" title="Undo (⌘Z)" aria-label="Undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
         <button class="round not" id="rNot" title="Not – keep private (←)" aria-label="Not – keep private"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <button class="round small" id="rMark" title="Cover people with emojis (E)" aria-label="Cover people with emojis"><span class="emo" aria-hidden="true">🙂</span></button>
         <button class="round hot" id="rHot" title="Hot – share (→)" aria-label="Hot – share"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></button>
         <span class="count" id="rLeft" style="width:46px;text-align:center"></span>
       </div>
@@ -547,10 +561,20 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
     <p id="shareInfo"></p>
     <img id="shareImg" alt="Exactly what will be uploaded">
     <div class="checks">
-      <label><input type="checkbox" class="sc"> Nobody else is in the picture, or they agreed</label>
+      <label><input type="checkbox" class="sc"> Nobody else can be recognized, or they agreed</label>
       <label><input type="checkbox" class="sc"> The commit message is fine for the team to read</label>
     </div>
-    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="shareGo" disabled>Share</button></div>
+    <div class="actions"><button class="btn" id="shareMark"><span class="emo" aria-hidden="true">🙂</span>Cover people</button><span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="shareGo" disabled>Share</button></div>
+  </div>
+</dialog>
+
+<dialog id="markDlg">
+  <div class="modal wide">
+    <h3>Cover people in the background</h3>
+    <p>Drag a frame around everyone else in the picture. Each frame gets a random emoji, and the picture under it is blurred.</p>
+    <div class="mk" id="mkArea"><img id="mkImg" alt="The picture to mark"></div>
+    <div class="mk-hint">Drag a frame to move it, its corner (or pinch) to resize it. Click it for another emoji, × removes it.</div>
+    <div class="actions"><button class="btn" id="mkClear">Remove all</button><span class="grow"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="mkDone">Done</button></div>
   </div>
 </dialog>
 
@@ -869,22 +893,125 @@ async function shareFlow(s) {
   $("#shareInfo").textContent = "This is exactly what goes to " + S.shareLabel + " as “" + cfg("share.name") + "”"
     + (repoChoice(s.repo) ? " in the folder “" + s.repo + "”, without metadata." : " in “other-repos” – repo name blurred, no metadata.");
   $("#shareGo").onclick = () => busy($("#shareGo"), async () => {
-    try { await api("share_shot", {file: s.file}); }
+    try { await api("share_shot", {file: s.file, marks: marksArg(s.file)}); }
     catch (e) { dlg.close(); PREV.delete(s.file); S.repos = await api("repo_choices").catch(() => S.repos); throw e; }   // Share again shows a fresh preview
     dlg.close(); toast("Shared ✓"); await load(); refreshViewer(s.file);
   });
+  const show = async () => {
+    shareReady = false; shareCheck(); img.classList.add("skel");
+    await busy(null, async () => {
+      img.src = src(await api("preview", {file: s.file, marks: marksArg(s.file)}), 1);
+      await img.decode().catch(() => {});
+      shareReady = true; shareCheck();
+    });
+    img.classList.remove("skel");
+  };
+  $("#shareMark").onclick = async () => { if (await editMarks(s.file)) { PREV.delete(s.file); rSig = ""; await show(); } };
   dlg.showModal();
-  await busy(null, async () => {
-    img.src = src(await api("preview", {file: s.file}), 1);
-    await img.decode().catch(() => {});
-    shareReady = true; shareCheck();
-  });
-  img.classList.remove("skel");
+  await show();
 }
 let shareReady = false;
 // Share needs both boxes ticked and the preview on screen: you confirm what you have seen.
 const shareCheck = () => $("#shareGo").disabled = !shareReady || !$$(".sc").every(x => x.checked);
 $$(".sc").forEach(c => c.onchange = shareCheck);
+// ------------------------------------------------------------------ cover people
+// Frames around other people in the background, each with a random emoji. The
+// window draws the emojis (it has the color emoji font) into a transparent PNG;
+// the app blurs the frames and lays the PNG on top – in the preview and upload.
+const HAPPY = [..."😀😄😁😊😇🥳😎🤩😍🥰🤗😺🌈🌟🎉🦄🌻💖👍🙌🍀🐶🐼🦊🐸🍕🧁🎈🐱🐵"];
+const pickEmoji = old => { let e; do e = HAPPY[Math.random() * HAPPY.length | 0]; while (e === old); return e; };
+const MARKS = new Map();          // file → [{x, y, w, h, e}], parts of the picture (0..1)
+// Where the emojis of a frame go, in pixels of a w×h picture: one per frame
+// width (or height), repeated along the long side, so they stay inside it.
+function tiles(b, w, h) {
+  const bw = b.w * w, bh = b.h * h, short = Math.min(bw, bh), n = Math.max(1, Math.round(Math.max(bw, bh) / short));
+  const step = Math.max(bw, bh) / n, size = Math.min(short, step) * 1.1;
+  return Array.from({length: n}, (_, i) => bw >= bh
+    ? {x: b.x * w + step * (i + .5), y: b.y * h + bh / 2, size}
+    : {x: b.x * w + bw / 2, y: b.y * h + step * (i + .5), size});
+}
+function marksArg(file) {
+  const m = MARKS.get(file);
+  if (!m || !m.length) return null;
+  const c = h("canvas", {width: 1280, height: 720}), g = c.getContext("2d");   // pictures are 1280x720; the app stretches otherwise
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const b of m) for (const t of tiles(b, c.width, c.height)) {
+    g.font = t.size + 'px "Apple Color Emoji"';
+    g.fillText(b.e, t.x, t.y);
+  }
+  return {boxes: m.map(b => [b.x, b.y, b.w, b.h]), overlay: c.toDataURL("image/png").split(",")[1]};
+}
+// Resolves true when the frames were changed with Done.
+function editMarks(file) {
+  const dlg = $("#markDlg"), area = $("#mkArea"), img = $("#mkImg");
+  let boxes = (MARKS.get(file) || []).map(b => ({...b}));
+  // A frame: drag to move it, the corner to resize, pinch or scroll to scale,
+  // click for another emoji. The emojis go with it.
+  const place = (el, b) => {
+    const W = area.clientWidth, H = area.clientHeight;
+    el.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`;
+    el.querySelectorAll(".e").forEach(x => x.remove());
+    el.prepend(...tiles(b, W, H).map(t => h("span", {class: "e", style: `font-size:${t.size}px;left:${t.x - b.x * W}px;top:${t.y - b.y * H}px`}, b.e)));
+  };
+  const clamp = b => {
+    b.w = Math.min(1, Math.max(.02, b.w)); b.h = Math.min(1, Math.max(.03, b.h));
+    b.x = Math.min(1 - b.w, Math.max(0, b.x)); b.y = Math.min(1 - b.h, Math.max(0, b.y));
+  };
+  const boxEl = b => {
+    let op = null;   // {mode: "move" | "size", px, py, b0, moved}
+    const stop = e => e.stopPropagation();
+    const el = h("div", {class: "box", title: "Drag to move · corner or pinch to resize · click for another emoji",
+      onpointerdown: e => {
+        stop(e);
+        op = {mode: e.target.classList.contains("rs") ? "size" : "move", px: e.clientX, py: e.clientY, b0: {...b}, moved: false};
+        el.setPointerCapture(e.pointerId); el.classList.add("on");
+      },
+      onpointermove: e => {
+        if (!op) return;
+        const dx = (e.clientX - op.px) / area.clientWidth, dy = (e.clientY - op.py) / area.clientHeight;
+        if (Math.abs(e.clientX - op.px) + Math.abs(e.clientY - op.py) > 3) op.moved = true;
+        if (op.mode === "move") { b.x = op.b0.x + dx; b.y = op.b0.y + dy; }
+        else { b.w = Math.min(op.b0.w + dx, 1 - b.x); b.h = Math.min(op.b0.h + dy, 1 - b.y); }
+        clamp(b); place(el, b);
+      },
+      onpointerup: e => {
+        if (!op) return;
+        if (!op.moved && op.mode === "move") b.e = pickEmoji(b.e);
+        op = null; el.classList.remove("on"); place(el, b);
+      },
+      onpointercancel: () => { op = null; el.classList.remove("on"); },
+      onwheel: e => {   // trackpad pinch (ctrl+wheel) or scroll: scale around the middle
+        e.preventDefault(); stop(e);
+        const f = Math.exp(-e.deltaY / (e.ctrlKey ? 60 : 300)), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        b.w *= f; b.h *= f; b.x = cx - b.w / 2; b.y = cy - b.h / 2;
+        clamp(b); place(el, b);
+      }},
+      h("div", {class: "rs", "aria-hidden": "true"}),
+      h("button", {class: "x", title: "Remove", "aria-label": "Remove frame", onpointerdown: stop, onclick: e => { stop(e); boxes = boxes.filter(x => x !== b); draw(); }}, "×"));
+    place(el, b);
+    return el;
+  };
+  const draw = () => area.replaceChildren(img, ...boxes.map(boxEl));
+  let start = null, draft = null;
+  const at = e => { const r = area.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  const rect = e => { const [x, y] = at(e); return {x: Math.min(x, start[0]), y: Math.min(y, start[1]), w: Math.abs(x - start[0]), h: Math.abs(y - start[1])}; };
+  area.onpointerdown = e => { start = at(e); area.setPointerCapture(e.pointerId); draft = h("div", {class: "box draft"}); area.append(draft); };
+  area.onpointermove = e => { if (!start) return; const r = rect(e); draft.style.cssText = `left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%`; };
+  area.onpointerup = area.onpointercancel = e => {
+    if (!start) return;
+    const r = rect(e); start = null; draft.remove();
+    if (e.type === "pointerup" && r.w > 0.02 && r.h > 0.03) boxes.push({...r, e: pickEmoji()});
+    draw();
+  };
+  $("#mkClear").onclick = () => { boxes = []; draw(); };
+  img.removeAttribute("src"); img.classList.add("skel");
+  api("preview", {file}).then(p => { img.src = src(p); }, e => toast(e, true)).finally(() => img.classList.remove("skel"));
+  return new Promise(res => {
+    dlg.onclose = () => res(false);
+    $("#mkDone").onclick = () => { if (boxes.length) MARKS.set(file, boxes); else MARKS.delete(file); res(true); dlg.close(); };
+    dlg.showModal(); draw();
+  });
+}
 function unshareOne(btn, s) {
   if (!btn) toast("Removing from the team gallery…");
   return busy(btn, async () => { await api("unshare", {file: s.file}); toast("Removed from the team gallery ✓"); await load(); refreshViewer(s.file); });
@@ -1200,7 +1327,7 @@ function renderReview() {
   if (top) attachDrag(top);
 }
 function loadPreview(file) {
-  if (!PREV.has(file)) PREV.set(file, api("preview", {file}).catch(e => { PREV.delete(file); throw e; }));
+  if (!PREV.has(file)) PREV.set(file, api("preview", {file, marks: marksArg(file)}).catch(e => { PREV.delete(file); throw e; }));
   return PREV.get(file);
 }
 $("#rcGo").onclick = () => { try { localStorage.setItem("lolReviewConsent", "1"); } catch {} rSig = ""; renderReview(); };
@@ -1272,7 +1399,8 @@ async function decide(hot) {
   try {
     if (hot) {
       PENDING.add(file);
-      const job = upChain = upChain.then(() => api("share_shot", {file}))
+      const marks = marksArg(file);
+      const job = upChain = upChain.then(() => api("share_shot", {file, marks}))
         .then(() => { const s = S.shots.find(x => x.file === file); if (s) s.shared = true; toast("Shared with your team ✓"); })
         .catch(async e => {
           RHIST = RHIST.filter(x => x.file !== file); toast("Not shared – “" + (shot ? shot.subject : file) + "”: " + e, true);
@@ -1304,6 +1432,11 @@ async function undo() {
   } catch (e) { toast(e, true); RHIST.push(last); }
   finally { rBusy = false; rSig = ""; renderReview(); drawShots(); renderPrivacy(); }
 }
+async function markTop() {
+  const s = topShot(); if (!s || rBusy) return;
+  if (await editMarks(s.file)) { PREV.delete(s.file); rSig = ""; renderReview(); }
+}
+$("#rMark").onclick = markTop;
 $("#rHot").onclick = () => decide(true);
 $("#rNot").onclick = () => decide(false);
 $("#rUndo").onclick = $("#rUndo2").onclick = undo;
@@ -1311,6 +1444,7 @@ document.addEventListener("keydown", e => {
   if (view !== "review" || document.querySelector("dialog[open]") || !$("#wizard").hidden || $("#reviewMain").hidden && !(e.metaKey && e.key === "z")) return;
   if (e.key === "ArrowRight") { e.preventDefault(); decide(true); }
   if (e.key === "ArrowLeft") { e.preventDefault(); decide(false); }
+  if (e.key === "e" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); markTop(); }
   if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); undo(); }
 });
 

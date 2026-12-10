@@ -11,7 +11,7 @@
 use crate::store::{self, Shot};
 use crate::{config, render, team as settings, time};
 use rand::Rng;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -302,12 +302,30 @@ pub fn clear_previews() {
 
 /// The picture as it will be uploaded: no metadata, hash and repo label
 /// blurred unless the person allowed this repo by name.
-pub fn prepare(shot: &Shot) -> Result<PathBuf, String> {
-    prepare_as(shot, shows_repo(&shot.repo))
+pub fn prepare(shot: &Shot, marks: Option<&Marks>) -> Result<PathBuf, String> {
+    prepare_as(shot, shows_repo(&shot.repo), marks)
 }
 
-fn prepare_as(shot: &Shot, show: bool) -> Result<PathBuf, String> {
+/// Other people in the background, marked before sharing: boxes (x, y, w, h
+/// as parts of the picture) and a PNG with an emoji on each, drawn by the
+/// window because it has the color emoji font.
+#[derive(Deserialize, Default)]
+pub struct Marks {
+    pub boxes: Vec<[f32; 4]>,
+    /// base64 PNG
+    pub overlay: String,
+}
+
+fn prepare_as(shot: &Shot, show: bool, marks: Option<&Marks>) -> Result<PathBuf, String> {
     let img = render::load(Path::new(&shot.file))?;
+    let img = match marks.filter(|m| !m.boxes.is_empty()) {
+        Some(m) => {
+            use base64::Engine;
+            let png = base64::engine::general_purpose::STANDARD.decode(m.overlay.as_bytes()).map_err(|e| format!("emojis: {e}"))?;
+            render::cover(&img, &m.boxes, &png)?
+        }
+        None => img,
+    };
     let img = if show {
         img
     } else {
@@ -335,6 +353,11 @@ fn show_for_upload(repo: &str) -> Result<bool, String> {
 /// team's choice changed meanwhile, nothing goes out and the preview must be
 /// looked at again. False for auto-share, which has no preview.
 pub fn upload(shot: &Shot, previewed: bool) -> Result<(), String> {
+    upload_marked(shot, previewed, None)
+}
+
+/// upload() with other people covered (see Marks).
+pub fn upload_marked(shot: &Shot, previewed: bool, marks: Option<&Marks>) -> Result<(), String> {
     let t = target()?;
     let (name, me) = me()?;
     if !may_share(&shot.repo) {
@@ -352,7 +375,7 @@ pub fn upload(shot: &Shot, previewed: bool) -> Result<(), String> {
             shot.repo
         ));
     }
-    let img = prepare_as(shot, show)?;
+    let img = prepare_as(shot, show, marks)?;
     let base = Path::new(&shot.file).file_name().unwrap().to_string_lossy().to_string();
     let d = base.get(..8).filter(|d| d.chars().all(|c| c.is_ascii_digit())).unwrap_or("00000000").to_string();
     let folder = if show { repo_folder(&shot.repo) } else { OTHER.into() };
