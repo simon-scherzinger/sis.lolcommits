@@ -2807,6 +2807,7 @@ name = "lolcommits-app"
 version = "0.6.2"
 dependencies = [
  "ab_glyph",
+ "base64 0.21.7",
  "block2",
  "chrono",
  "image",

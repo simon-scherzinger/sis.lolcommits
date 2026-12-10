@@ -128,7 +128,7 @@ fn full_flow() {
 
     // sharing blurs only the two labels when the repo is hidden
     share::set_repo_choice("repo", false).unwrap();
-    let prepared = render::load(&share::prepare(&c).unwrap()).unwrap();
+    let prepared = render::load(&share::prepare(&c, None).unwrap()).unwrap();
     let original = render::load(std::path::Path::new(&c.file)).unwrap();
     let rects = render::label_rects(original.width(), &c.sha, &c.repo, &c.branch);
     assert!(rects.iter().all(|r| r.1 + r.3 < 120), "labels sit at the top: {rects:?}");
@@ -139,7 +139,7 @@ fn full_flow() {
     assert!(diff(640, 300) <= 12, "centre must stay sharp (jpeg noise only)");
     assert!(diff(640, 40) <= 12, "top centre between the labels must stay sharp");
     if let Ok(out) = std::env::var("LOLCOMMITS_SAMPLE_OUT") {
-        let _ = fs::copy(share::prepare(&c).unwrap(), out);
+        let _ = fs::copy(share::prepare(&c, None).unwrap(), out);
     }
 
     // unshare one: jpg and sidecar go, empty folder too

@@ -192,10 +192,10 @@ fn known(file: &str) -> R<store::Shot> {
 
 /// The picture exactly as it would be uploaded (blurred band, no metadata).
 #[tauri::command(async)]
-fn preview(app: AppHandle, file: String) -> R<String> {
+fn preview(app: AppHandle, file: String, marks: Option<share::Marks>) -> R<String> {
     let shot = known(&file)?;
     allow_assets(&app);
-    share::prepare(&shot).map(|p| p.to_string_lossy().to_string())
+    share::prepare(&shot, marks.as_ref()).map(|p| p.to_string_lossy().to_string())
 }
 
 #[derive(Serialize)]
@@ -282,8 +282,8 @@ fn set_private(app: AppHandle, file: String, private: bool) -> R<()> {
 }
 
 #[tauri::command(async)]
-fn share_shot(app: AppHandle, file: String) -> R<()> {
-    let r = share::upload(&known(&file)?, true);
+fn share_shot(app: AppHandle, file: String, marks: Option<share::Marks>) -> R<()> {
+    let r = share::upload_marked(&known(&file)?, true, marks.as_ref());
     if r.is_ok() {
         let _ = store::set_private(&file, false);
     }
