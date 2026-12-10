@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - **Cover people in the background:** before sharing – in Review (🙂 button or E) and in the Share dialog – drag a frame around anyone else in the picture, then move or resize it. The frame is blurred and gets a random happy emoji, in the preview and in the upload.
 
