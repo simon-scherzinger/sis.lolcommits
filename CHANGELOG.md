@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - **Team gallery loads faster:** it shows the first pictures right away and loads more as you scroll. While new pictures are coming in from the shared folder, “Loading new pictures…” shows next to the count.
 
