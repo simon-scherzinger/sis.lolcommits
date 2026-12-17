@@ -66,6 +66,10 @@ select{-webkit-appearance:none;appearance:none;padding-right:28px;background-ima
 .bar input[type=search]{min-width:160px;flex:0 1 220px}
 .bar select{max-width:220px;text-overflow:ellipsis}
 .count{color:var(--mut);font-size:13px}
+/* "loading" line: small spinner + text (team sync, more pictures below) */
+.loading{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.loading::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid var(--mut);border-top-color:transparent;animation:spin .8s linear infinite}
+#tmore{display:flex;justify-content:center;padding:22px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .shot{margin:0;background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);position:relative;transition:transform .15s}
 .shot:hover{transform:translateY(-2px)}
@@ -334,11 +338,13 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
         <select id="personSel" aria-label="Person"><option value="">Everyone</option></select>
         <input id="tq" type="search" placeholder="Search…" aria-label="Search">
         <span class="count" id="tcount"></span>
+        <span class="loading" id="tsync" hidden>Loading new pictures…</span>
         <div class="spacer"></div>
         <span class="count" id="tlabel"></span>
         <button class="btn" id="syncBtn" aria-label="Refresh"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="lbl">Refresh</span></button>
       </div>
       <div class="grid" id="tgrid"></div>
+      <div id="tmore" hidden><span class="loading">Loading more pictures…</span></div>
       <div class="empty" id="teamEmpty" hidden><h2 class="impact">nothing here yet</h2><div>Swipe right in “Review” to share a shot.</div></div>
     </div>
   </section>
@@ -1081,10 +1087,11 @@ async function loadTeam(refresh, btn) {
   if (local && (local.length || teamLoaded)) { TEAM = local; teamLoaded = true; drawTeam(); }
   if (teamSync) return teamSync;
   if (refresh === "auto" && teamLoaded && Date.now() - teamSyncedAt < 60e3) return;
+  $("#tsync").hidden = false;
   teamSync = busy(btn, async () => {
     TEAM = await api("team", {refresh: true}); teamSyncedAt = Date.now(); teamLoaded = true; drawTeam();
   }).finally(() => {
-    teamSync = null;
+    teamSync = null; $("#tsync").hidden = true;
     if (!teamLoaded) { teamLoaded = true; drawTeam(); }   // sync failed: show what there is
   });
   return teamSync;
@@ -1098,14 +1105,29 @@ function drawTeam() {
   TVIEW = TEAM.filter(r => (!p || r.name === p) && (r.subject + " " + r.name).toLowerCase().includes(q));
   $("#tcount").textContent = TEAM.length ? TVIEW.length + (TVIEW.length === 1 ? " picture" : " pictures") : "";
   $("#teamEmpty").hidden = !teamLoaded || TEAM.length > 0;
-  $("#tgrid").replaceChildren(...TVIEW.map((r, i) => h("figure", {class: "shot", onclick: () => openViewer("team", i),
-      oncontextmenu: e => menu(e, [{label: "Open", run: () => openViewer("team", i)}, {label: "Copy commit message", run: () => copyText(r.subject)}])},
-    r.mine ? h("span", {class: "badge"}, "you") : null,
-    lazyImg({src: src(r.file), loading: "lazy", alt: r.subject}),
-    h("figcaption", {},
-      h("div", {class: "msg"}, r.subject),
-      h("div", {class: "meta"}, h("span", {}, r.name + (r.repo ? " · " + r.repo : "")), h("span", {}, fmtDate(r.date)))))));
+  teamShown = 0; $("#tgrid").replaceChildren(); moreTeam();
 }
+// Lazy list: only the first TEAM_PAGE cards are built; more follow when the
+// "Loading more pictures…" line below the grid scrolls into view.
+const TEAM_PAGE = 36;
+let teamShown = 0;
+const teamCard = (r, i) => h("figure", {class: "shot", onclick: () => openViewer("team", i),
+    oncontextmenu: e => menu(e, [{label: "Open", run: () => openViewer("team", i)}, {label: "Copy commit message", run: () => copyText(r.subject)}])},
+  r.mine ? h("span", {class: "badge"}, "you") : null,
+  lazyImg({src: src(r.file), loading: "lazy", decoding: "async", alt: r.subject}),
+  h("figcaption", {},
+    h("div", {class: "msg"}, r.subject),
+    h("div", {class: "meta"}, h("span", {}, r.name + (r.repo ? " · " + r.repo : "")), h("span", {}, fmtDate(r.date)))));
+function moreTeam() {
+  const next = TVIEW.slice(teamShown, teamShown + TEAM_PAGE);
+  $("#tgrid").append(...next.map((r, k) => teamCard(r, teamShown + k)));
+  teamShown += next.length;
+  const more = $("#tmore");
+  more.hidden = teamShown >= TVIEW.length;
+  // observe again: fires at once if the line is still in view (tall window)
+  teamObserver.unobserve(more); if (!more.hidden) teamObserver.observe(more);
+}
+const teamObserver = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) moreTeam(); }, {rootMargin: "0px 0px 600px 0px"});
 $("#personSel").onchange = $("#tq").oninput = drawTeam;
 $("#syncBtn").onclick = e => loadTeam("force", e.currentTarget);
 
