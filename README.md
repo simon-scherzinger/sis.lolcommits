@@ -9,6 +9,7 @@ Remake of the old [lolcommits](https://github.com/lolcommits/lolcommits) Ruby ge
 - **One camera permission:** the app owns the camera, so your terminal, IDE and git client don't each ask for it.
 - **Hot or not:** new photos wait in a review stack. Swipe right to share one with your team, left to keep it to yourself. Undo is ⌘Z.
 - **Team gallery, privacy first:** a Google shared drive with one folder per repo. Client repos stay anonymous, and one click takes everything back ([details](#team-gallery)).
+- **Team spirit:** react to team pictures with emojis, copy a picture to paste it into chat with one click.
 - **Extras:** gallery with search, timelapse video, year-in-review contact sheet ("wrapped").
 - **Updates:** the app looks for new releases every hour and installs one when you click "Update and restart" in the menu.
 
@@ -55,6 +56,7 @@ The answer is a team setting: it is stored in the shared drive and counts for ev
 **What gets uploaded:**
 - the picture without metadata, with the hash and repo label blurred unless the repo is shown by name
 - one small sidecar file per picture in the hidden `.meta/` folder: the date (no time of day), your name, the repo (if shown) and the commit message
+- if you react to a picture: one small file per picture in `.meta/reactions/` with your name and your emojis. It goes with the picture, and Privacy › Unshare all removes all of yours.
 
 Files are named `<date>-<person>-<random>`, so several people can share into the same folder without conflicts.
 Shared pictures stay until you take them back, unless you set an expiry in Settings. The team can also set a limit there ("Team: shared pictures stay at most"): nobody keeps them longer, anyone may remove theirs earlier.

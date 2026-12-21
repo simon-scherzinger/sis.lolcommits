@@ -97,6 +97,30 @@ fn full_flow() {
     fs::write(target.join("repo/20261124-kim-0000abcd.tsv"), "2026-11-24\tKim\trepo\tship it\n").unwrap();
     assert_eq!(share::team().unwrap().iter().filter(|r| !r.mine).count(), 1);
 
+    // reactions: one file per person and picture in .meta/reactions/, only known emojis
+    let kim = "repo/20261124-kim-0000abcd";
+    let mine_id = team.iter().find(|r| r.repo == "repo").unwrap().id.clone();
+    assert!(crate::reactions::set("../x/20261124-kim-0000abcd", &["👍".into()]).is_err(), "stays inside the gallery");
+    let r = crate::reactions::set(kim, &["🔥".into(), "👍".into(), "💩".into()]).unwrap();
+    assert_eq!(fs::read_to_string(target.join(".meta/reactions/repo/20261124-kim-0000abcd.juergen-gross")).unwrap(), "Jürgen Groß\t👍 🔥\n");
+    assert_eq!(r.iter().map(|x| (x.emoji.as_str(), x.mine)).collect::<Vec<_>>(), [("👍", true), ("🔥", true)]);
+    // Kim reacts too, on Kim's picture and on mine; a Drive conflict copy counts once
+    fs::write(target.join(".meta/reactions/repo/20261124-kim-0000abcd.kim"), "Kim\t👍\n").unwrap();
+    fs::write(target.join(".meta/reactions/repo/20261124-kim-0000abcd.kim (1)"), "Kim\t👍 🎉\n").unwrap();
+    let (mine_folder, mine_pic) = mine_id.split_once('/').unwrap();
+    fs::create_dir_all(target.join(".meta/reactions").join(mine_folder)).unwrap();
+    fs::write(target.join(".meta/reactions").join(mine_folder).join(format!("{mine_pic}.kim")), "Kim\t❤️\n").unwrap();
+    let rows = share::team().unwrap();
+    let on_kims = &rows.iter().find(|r| r.id == kim).unwrap().reactions;
+    assert_eq!(on_kims[0].names, ["Jürgen Groß", "Kim"], "👍 from both");
+    assert_eq!(on_kims.iter().map(|x| x.emoji.as_str()).collect::<Vec<_>>(), ["👍", "🔥", "🎉"]);
+    assert!(!on_kims[2].mine);
+    assert_eq!(rows.iter().find(|r| r.id == mine_id).unwrap().reactions[0].names, ["Kim"]);
+    // taking all my reactions back removes my file
+    crate::reactions::set(kim, &[]).unwrap();
+    assert!(!target.join(".meta/reactions/repo/20261124-kim-0000abcd.juergen-gross").exists());
+    crate::reactions::set(kim, &["😂".into()]).unwrap();
+
     // my own old-style sidecars move into .meta/ (not the teammate's), the picture still shows
     fs::write(target.join("repo/20201231-juergen-gross-00000002.jpg"), fs::read(&a.file).unwrap()).unwrap();
     fs::write(target.join("repo/20201231-juergen-gross-00000002.tsv"), "2020-12-31\tJürgen Groß\trepo\tlegacy\n").unwrap();
@@ -153,6 +177,9 @@ fn full_flow() {
     let left: Vec<_> = fs::read_dir(target.join("repo")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
     assert_eq!(left.len(), 2, "only Kim's picture is left: {left:?}");
     assert!(!target.join(".meta/repo").exists(), "my sidecars in .meta/ are gone too");
+    assert!(!target.join(".meta/reactions").join(mine_folder).join(format!("{mine_pic}.kim")).exists(), "reactions on my pictures went with them");
+    assert!(!target.join(".meta/reactions/repo/20261124-kim-0000abcd.juergen-gross").exists(), "my reactions are gone");
+    assert!(target.join(".meta/reactions/repo/20261124-kim-0000abcd.kim").is_file(), "Kim's stay");
     assert!(store::shared_rows().is_empty());
 
     // Settings › Repos › Share off: out of Review, can't be shared, back when turned on again

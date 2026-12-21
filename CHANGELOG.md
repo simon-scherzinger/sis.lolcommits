@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Reactions in the team gallery:** react to a picture with 👍 ❤️ 😂 🔥 🎉 😮, using the smiley button under it, the right-click menu or the photo viewer. Click a reaction again to take it back; hover over it to see who reacted. Reactions go when the picture goes, and Privacy › Unshare all also removes yours.
+- **Copy a picture:** the copy button on a team picture (shows on hover), "Copy picture" in the right-click menu, the Copy button in the photo viewer or ⌘C there puts the picture on the clipboard, ready to paste into a chat. Works for your own shots too.
+
 ## 0.8.0
 
 - **Team gallery loads faster:** it shows the first pictures right away and loads more as you scroll. While new pictures are coming in from the shared folder, “Loading new pictures…” shows next to the count.

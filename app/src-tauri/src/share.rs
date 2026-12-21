@@ -9,7 +9,7 @@
 //! folder at the same time never edit the same file (no Drive conflict copies).
 //! Targets: a folder (Google Drive for desktop, NAS) or an rclone remote.
 use crate::store::{self, Shot};
-use crate::{config, render, team as settings, time};
+use crate::{config, reactions, render, team as settings, time};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -71,7 +71,7 @@ pub fn repo_folder(repo: &str) -> String {
     if s.is_empty() || s == OTHER { "repo".into() } else { s }
 }
 
-fn me() -> Result<(String, String), String> {
+pub(crate) fn me() -> Result<(String, String), String> {
     let name = config::get("share.name").ok_or("set your name first")?;
     let s = slug(&name);
     if s.is_empty() {
@@ -266,7 +266,7 @@ fn list(t: &Target) -> Result<Vec<String>, String> {
 }
 
 /// "20261125-juergen-gross-1a2b3c4d.jpg" → ("20261125", "juergen-gross")
-fn parse_name(file: &str) -> Option<(String, String)> {
+pub(crate) fn parse_name(file: &str) -> Option<(String, String)> {
     let stem = file.rsplit_once('.')?.0;
     let (date, rest) = stem.split_once('-')?;
     let (person, rand) = rest.rsplit_once('-')?;
@@ -422,13 +422,15 @@ fn prune() {
     }
 }
 
-/// Picture and sidecar at once: on Drive each delete is a round trip.
+/// Picture, sidecar and reactions at once: on Drive each delete is a round trip.
 fn rm_pair(t: &Target, stem: &str) -> Result<(), String> {
     let (jpg, tsv) = std::thread::scope(|s| {
         let tsv = s.spawn(|| rm(t, &side_rel(stem)));
         let old = s.spawn(|| rm_old_sidecar(t, stem));
+        let reacts = s.spawn(|| reactions::rm_picture(t, stem));
         let jpg = rm(t, &format!("{stem}.jpg"));
         let _ = old.join();
+        let _ = reacts.join();
         (jpg, tsv.join().unwrap_or_else(|_| Err("delete failed".into())))
     });
     jpg.and(tsv)
@@ -498,13 +500,14 @@ pub fn unshare(file: &str) -> Result<(), String> {
     store::remove_shared(|l, _| l == file).map_err(|e| e.to_string())
 }
 
-/// Remove all of my pictures from the team gallery, from every computer.
+/// Remove all of my pictures and my reactions from the team gallery, from every computer.
 pub fn unshare_all() -> Result<(), String> {
     let t = target()?;
     let (_, me) = me()?;
     for (_, stem) in mine(&t, &me)? {
         rm_pair(&t, &stem)?;
     }
+    reactions::rm_mine(&t, &me);
     let _ = fs::remove_file(store::shared_path());
     Ok(())
 }
@@ -516,7 +519,10 @@ pub struct TeamRow {
     pub repo: String,
     pub subject: String,
     pub file: String,
+    /// "<folder>/<picture>" in the gallery, for reactions
+    pub id: String,
     pub mine: bool,
+    pub reactions: Vec<reactions::Reaction>,
     /// When the picture was shared (file time), only to order pictures of the same day; never shown.
     #[serde(skip)]
     shared_at: std::time::SystemTime,
@@ -545,6 +551,7 @@ pub fn team() -> Result<Vec<TeamRow>, String> {
     let me = config::get("share.name").map(|n| slug(&n)).unwrap_or_default();
     let days = retention_days();
     let cutoff = if days > 0 { time::days_ago(days).format("%Y-%m-%d").to_string() } else { String::new() };
+    let reacts = reactions::read_all(&dir);
     let mut rows = Vec::new();
     for rel in list(&Target::Folder(dir.clone()))? {
         let Some(stem) = rel.strip_suffix(".jpg") else { continue };
@@ -560,7 +567,9 @@ pub fn team() -> Result<Vec<TeamRow>, String> {
                 repo: if r[2] == "-" { String::new() } else { r[2].clone() },
                 subject: r[3].clone(),
                 file: img.to_string_lossy().to_string(),
+                id: stem.to_string(),
                 mine: parse_name(&format!("{file}.jpg")).map(|(_, p)| p == me).unwrap_or(false),
+                reactions: reactions::summarize(reacts.get(stem).map(Vec::as_slice).unwrap_or_default(), &me),
                 shared_at: fs::metadata(&img).and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH),
             });
         }

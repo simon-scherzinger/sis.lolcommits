@@ -5,6 +5,7 @@ mod capture;
 mod config;
 mod drive;
 mod queue;
+mod reactions;
 mod remind;
 mod render;
 mod share;
@@ -368,6 +369,32 @@ fn team(app: AppHandle, refresh: bool) -> R<Vec<share::TeamRow>> {
     share::team()
 }
 
+/// My reactions on a team picture ("<folder>/<picture>"), all of them at once.
+#[tauri::command(async)]
+fn react(id: String, emojis: Vec<String>) -> R<Vec<reactions::Reaction>> {
+    reactions::set(&id, &emojis)
+}
+
+/// Put a picture (mine or from the team gallery) on the clipboard as an image.
+#[tauri::command(async)]
+fn copy_picture(file: String) -> R<()> {
+    let path = std::fs::canonicalize(&file).map_err(|e| e.to_string())?;
+    let mut allowed = vec![config::lol_dir()];
+    allowed.extend(share::team_dir());
+    if !allowed.iter().filter_map(|d| std::fs::canonicalize(d).ok()).any(|d| path.starts_with(d)) {
+        return Err("not a lolcommits picture".into());
+    }
+    let img = image::DynamicImage::ImageRgb8(render::load(&path)?).to_rgba8();
+    let (width, height) = (img.width() as usize, img.height() as usize);
+    // kept for the app's lifetime: on Linux the clipboard empties when its owner goes away
+    static CLIP: std::sync::Mutex<Option<arboard::Clipboard>> = std::sync::Mutex::new(None);
+    let mut clip = CLIP.lock().map_err(|e| e.to_string())?;
+    if clip.is_none() {
+        *clip = Some(arboard::Clipboard::new().map_err(|e| e.to_string())?);
+    }
+    clip.as_mut().unwrap().set_image(arboard::ImageData { width, height, bytes: img.into_raw().into() }).map_err(|e| e.to_string())
+}
+
 #[tauri::command(async)]
 fn wrapped(year: String) -> R<String> {
     let files: Vec<String> = store::shots().into_iter().rev().filter(|s| s.ts.starts_with(&year)).map(|s| s.file).collect();
@@ -691,7 +718,7 @@ fn main() {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--background"])))
         .invoke_handler(tauri::generate_handler![
             get_state, set_config, enable_global, disable_global, pause, resume, camera_permission, devices,
-            test_shot, preview, share_shot, unshare, forget, team, wrapped, timelapse, drive_folders, use_folder,
+            test_shot, preview, share_shot, unshare, forget, team, react, copy_picture, wrapped, timelapse, drive_folders, use_folder,
             rclone_status, sign_in_outdated, brew_install, rclone_connect, rclone_cancel, rclone_use, forget_many, folders, set_folders, disconnect_sharing, finish_setup,
             set_autostart, first_name, install_cli, privacy_doc, set_private,
             repo_choices, set_repo_choice, set_repo_option, set_team_retention, refresh_team_settings, update_status, update_check, update_install

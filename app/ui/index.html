@@ -162,6 +162,19 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
 #ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-radius:6px;font-size:13px}
 #ctx button:hover{background:var(--acc);color:var(--acc-fg)}#ctx button.danger{color:var(--bad)}#ctx button.danger:hover{background:var(--bad);color:#fff}
 #ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#ctx .emojis{display:flex;gap:2px}
+#ctx .emojis button{width:auto;flex:1;text-align:center;font-size:19px;padding:4px 6px;line-height:1.2}
+#ctx .emojis button.mine{background:var(--card2)}
+/* team cards: copy button on hover, reactions under the caption */
+.shot .quick{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:8px;border:0;background:#000a;color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.shot:hover .quick,.shot .quick:focus-visible{opacity:1}
+.reacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:24px}
+.react{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:13px;line-height:1}
+.react span{font-size:11px;font-weight:700;color:var(--mut)}
+.react.mine{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.react.mine span{color:var(--fg)}
+.react.add{color:var(--mut);padding:0 6px;opacity:0;transition:opacity .15s}
+.shot:hover .react.add,.react.add:focus-visible,.viewer .react.add,.reacts.has .react.add{opacity:1}
 .review{display:flex;flex-direction:column;align-items:center;gap:16px}
 .review .hint{color:var(--mut);font-size:13px;text-align:center}
 .stack{--chrome:calc(var(--top-h,56px) - 56px + var(--ban-h,0px));--w:max(min(320px,92vw),min(600px,92vw,calc((100vh - 360px - var(--chrome)) * 16 / 9)));position:relative;margin-bottom:28px;width:var(--w);height:calc(var(--w) * 9 / 16 + 72px)}
@@ -245,7 +258,7 @@ nav a .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;borde
 </style>
 </head>
 <body>
-<svg hidden aria-hidden="true"><symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol></svg>
+<svg hidden aria-hidden="true"><symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol><symbol id="i-smile-plus" viewBox="0 0 24 24"><path d="M22 11v1a10 10 0 1 1-9-10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01M16 5h6M19 2v6"/></symbol></svg>
 <header class="top">
   <div class="brand impact">lolcommits<small id="ver"></small></div>
   <nav>
@@ -792,23 +805,31 @@ $("#selUnshare").onclick = e => busy(e.currentTarget, async () => {
 });
 
 // ------------------------------------------------------------------ context menu
-function menu(e, items) {
+// items: {label, run, danger}, "-" for a line, or {react: id} for a row of reaction emojis.
+// at: a rect to open below (buttons), else at the mouse.
+function menu(e, items, at) {
   e.preventDefault();
   const m = $("#ctx");
-  m.replaceChildren(...items.map(it => it === "-" ? h("hr") : h("button", {class: it.danger ? "danger" : "", role: "menuitem",
+  // inside an open dialog (the viewer) the menu must live in it, or the dialog covers it
+  const host = e.target.closest("dialog") || document.body;
+  if (m.parentNode !== host) host.append(m);
+  m.replaceChildren(...items.map(it => it === "-" ? h("hr") : it.react ? emojiRow(it.react) : h("button", {class: it.danger ? "danger" : "", role: "menuitem",
     onclick: () => { m.hidden = true; it.run(); }}, it.label)));
   m.hidden = false;
   const r = m.getBoundingClientRect();
-  m.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + "px";
-  m.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + "px";
+  m.style.left = Math.max(8, Math.min(at ? at.left : e.clientX, innerWidth - r.width - 8)) + "px";
+  m.style.top = Math.min(at ? at.bottom + 4 : e.clientY, innerHeight - r.height - 8) + "px";
+  m.querySelector("button")?.focus({preventScroll: true});
 }
 const copyText = t => navigator.clipboard.writeText(t).then(() => toast("Copied ✓"), err => toast(err, true));
+const copyPicture = f => api("copy_picture", {file: f}).then(() => toast("Picture copied ✓"), err => toast(err, true));
 const reveal = f => TAURI.opener.revealItemInDir(f).catch(err => toast(err, true));
 function shotMenu(e, s, i) {
   if (SEL) return e.preventDefault();
   menu(e, [
     {label: "Open", run: () => openViewer("shots", i)},
     s.shared ? {label: "Unshare", run: () => unshareOne(null, s)} : S.sharing && mayShare(s.repo) ? {label: "Share…", run: () => shareFlow(s)} : null,
+    {label: "Copy picture", run: () => copyPicture(s.file)},
     {label: "Copy commit message", run: () => copyText(s.subject)},
     {label: "Show in Finder", run: () => reveal(s.file)},
     {label: "Select", run: () => { SEL = new Set([s.file]); selLast = i; renderSel(); }},
@@ -840,9 +861,11 @@ function fillViewer() {
     $("#vMeta").textContent = [s.repo, s.branch, s.sha, fmtTs(s.ts)].join(" · ") + (s.shared ? " · shared" : "");
     if (s.shared) acts.push(h("button", {class: "btn", onclick: e => unshareOne(e.currentTarget, s)}, "Unshare"));
     else if (S.sharing && mayShare(s.repo)) acts.push(h("button", {class: "btn primary", onclick: () => shareFlow(s)}, "Share…"));
+    acts.push(h("button", {class: "btn", onclick: () => copyPicture(s.file)}, icon("copy"), "Copy"));
     acts.push(h("button", {class: "btn danger", onclick: () => deleteOne(s)}, "Delete"));
   } else {
     $("#vMeta").textContent = [s.name, s.repo, fmtDate(s.date)].filter(Boolean).join(" · ");
+    acts.push(reactRow(s), h("button", {class: "btn", onclick: () => copyPicture(s.file)}, icon("copy"), "Copy"));
   }
   $("#vActions").replaceChildren(...acts);
   $("#vPrev").hidden = vi <= 0; $("#vNext").hidden = vi >= L.length - 1;
@@ -853,6 +876,7 @@ document.addEventListener("keydown", e => {
   if (!$("#viewer").open) return;
   const L = viewerKind === "shots" ? list : TVIEW;
   if (e.key === "ArrowLeft" && vi > 0) { vi--; fillViewer(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === "c" && !getSelection().toString() && L[vi]) { e.preventDefault(); copyPicture(L[vi].file); }
   if (e.key === "ArrowRight" && vi < L.length - 1) { vi++; fillViewer(); }
 });
 $$("dialog").forEach(d => {
@@ -1112,12 +1136,61 @@ function drawTeam() {
 const TEAM_PAGE = 36;
 let teamShown = 0;
 const teamCard = (r, i) => h("figure", {class: "shot", onclick: () => openViewer("team", i),
-    oncontextmenu: e => menu(e, [{label: "Open", run: () => openViewer("team", i)}, {label: "Copy commit message", run: () => copyText(r.subject)}])},
+    oncontextmenu: e => menu(e, [{react: r.id}, "-", {label: "Open", run: () => openViewer("team", i)},
+      {label: "Copy picture", run: () => copyPicture(r.file)}, {label: "Copy commit message", run: () => copyText(r.subject)}])},
   r.mine ? h("span", {class: "badge"}, "you") : null,
   lazyImg({src: src(r.file), loading: "lazy", decoding: "async", alt: r.subject}),
+  h("button", {class: "quick", title: "Copy picture", "aria-label": "Copy picture", onclick: e => { e.stopPropagation(); copyPicture(r.file); }}, icon("copy")),
   h("figcaption", {},
     h("div", {class: "msg"}, r.subject),
-    h("div", {class: "meta"}, h("span", {}, r.name + (r.repo ? " · " + r.repo : "")), h("span", {}, fmtDate(r.date)))));
+    h("div", {class: "meta"}, h("span", {}, r.name + (r.repo ? " · " + r.repo : "")), h("span", {}, fmtDate(r.date))),
+    reactRow(r)));
+
+// ------------------------------------------------------------------ reactions
+// Same emojis and order as REACTIONS in reactions.rs. A click shows the change
+// at once; the drive write follows (a few seconds with rclone).
+const REACTIONS = ["👍", "❤️", "😂", "🔥", "🎉", "😮"];
+const teamRow = id => TEAM.find(r => r.id === id);
+function reactRow(r) {
+  return h("div", {class: "reacts" + (r.reactions.length ? " has" : ""), "data-id": r.id, onclick: e => e.stopPropagation()},
+    r.reactions.map(x => h("button", {class: "react" + (x.mine ? " mine" : ""), title: x.names.join(", "), "aria-pressed": String(x.mine),
+      "aria-label": x.emoji + " from " + x.names.join(", "), onclick: () => toggleReaction(r.id, x.emoji)}, x.emoji, h("span", {}, x.names.length))),
+    h("button", {class: "react add", title: "React", "aria-label": "Add a reaction",
+      onclick: e => menu(e, [{react: r.id}], e.currentTarget.getBoundingClientRect())}, icon("smile-plus")));
+}
+function emojiRow(id) {
+  const mine = new Set((teamRow(id)?.reactions || []).filter(x => x.mine).map(x => x.emoji));
+  return h("div", {class: "emojis"}, REACTIONS.map(em => h("button", {role: "menuitem", class: mine.has(em) ? "mine" : "",
+    title: mine.has(em) ? "Take back" : "React with " + em, "aria-pressed": String(mine.has(em)),
+    onclick: () => { $("#ctx").hidden = true; toggleReaction(id, em); }}, em)));
+}
+function showReactions(id) {
+  const r = teamRow(id); if (!r) return;
+  for (const el of $$('.reacts[data-id="' + CSS.escape(id) + '"]')) el.replaceWith(reactRow(r));
+}
+const reactSeq = {};
+function toggleReaction(id, emoji) {
+  const r = teamRow(id); if (!r) return;
+  const me = cfg("share.name"), before = r.reactions;
+  const mine = new Set(before.filter(x => x.mine).map(x => x.emoji));
+  const on = !mine.has(emoji);
+  on ? mine.add(emoji) : mine.delete(emoji);
+  // optimistic: add or remove my name on that emoji
+  const list = before.map(x => x.emoji !== emoji ? x : {...x, mine: on, names: on ? [...x.names, me] : x.names.filter((n, k) => k !== x.names.indexOf(me))});
+  if (on && !list.some(x => x.emoji === emoji)) list.push({emoji, names: [me], mine: true});
+  r.reactions = list.filter(x => x.names.length).sort((a, b) => REACTIONS.indexOf(a.emoji) - REACTIONS.indexOf(b.emoji));
+  showReactions(id);
+  // only the answer to the latest click counts
+  const seq = reactSeq[id] = (reactSeq[id] || 0) + 1;
+  api("react", {id, emojis: REACTIONS.filter(e => mine.has(e))}).then(fresh => {
+    const cur = teamRow(id);
+    if (reactSeq[id] === seq && cur) { cur.reactions = fresh; showReactions(id); }
+  }, err => {
+    const cur = teamRow(id);
+    if (reactSeq[id] === seq && cur) { cur.reactions = before; showReactions(id); }
+    toast("Reaction not saved – " + err, true);
+  });
+}
 function moreTeam() {
   const next = TVIEW.slice(teamShown, teamShown + TEAM_PAGE);
   $("#tgrid").append(...next.map((r, k) => teamCard(r, teamShown + k)));
